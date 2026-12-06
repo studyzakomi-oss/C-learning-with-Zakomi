@@ -79,11 +79,117 @@ card(sl){const{steps,S}=mk(sl);S('Etudiant = ','typedef struct','تعريف ال
 major(sl){const{steps,S}=mk(sl);const nm=['Sara','Ali','Omar','Lina'],mo=[12.5,16,9.5,14];let im=0;const A2=(h,p)=>[AR('T[i].nom',nm,{hl:h,p}),AR('T[i].moy',mo,{hl:h})];S('imax ← 1','imax = 0','نفترض الأول هو T[1].',{vars:{imax:1},arrs:A2({0:'g'})});for(let i=1;i<4;i++){const b=mo[i]>mo[im];S('Si (T[i].moy','if (T[i].moy',`${mo[i]} > ${mo[im]}؟ ${b?'نعم':'لا'}`,{arrs:A2({[im]:'g',[i]:'y'},{i})});if(b){im=i;S('imax ← i','imax = i',`imax = ${i+1}`,{vars:{imax:i+1},arrs:A2({[i]:'g'},{i})})}}S('ecrire(T[imax]','printf','',{out:`${nm[im]} ${mo[im].toFixed(2)}`});return steps}
 };
 
+/* ---------- mascot: live Zakomi rig (www/vendor/zkchar.js) ---------- */
+// One persistent element, moved into each slide's .teach block (never rebuilt).
+// Falls back to the static .webp images if ZK did not load.
+const Masc=(()=>{
+  const LIVE=typeof ZK!=='undefined'&&ZK.svg&&ZK.sample;
+  const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const VB=[0,60,1000,1240],BLEND=0.35,REACT=1.5;
+  // the bubble is to the mascot's right (viewer side): "point", "wave", "think" already face it;
+  // "present" uses the right arm by default, so mirror it onto the left arm (state.flip would mirror the Z logo).
+  const FIX={present:{upperR:10,foreR:6,handR:0,upperL:62,foreL:38,handL:20,handShapeL:'open',head:-5,lean:-2}};
+  const WAVE=[{p:'foreL',amp:22,hz:2.2}];
+  const el=document.createElement('div');el.className='masc';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Zakomi');
+  if(!LIVE){el.innerHTML='<img alt="Zakomi" src="img/open.webp">';el.classList.add('static')}
+  const now=()=>performance.now()/1000;
+  let busy=true,keys=[{t:0,pose:'idle',expr:'happy'}],hops=[],timers=[],shown=-1,talkFrom=0,talkTo=0,tw=null,slidePose=null,back=null,raf=0,last=0,lastKey='',seen=true;
+  const key=(pose,expr,extra)=>Object.assign({pose,expr,set:Object.assign({},FIX[pose]||{},extra&&extra.set||{})},extra&&extra.osc?{osc:extra.osc}:{});
+  // pose change: blend from the exact current state to the new key
+  function to(pose,expr,extra){
+    const t=now();
+    if(!LIVE){el.firstChild.src=/point|present|think/.test(pose)?'img/point.webp':'img/open.webp';return}
+    const cur=ZK.sample({keys,idle:false,blink:false},t);
+    keys=[{t:0,pose:'idle',expr:'neutral',set:cur},Object.assign({t:t+(RM?0:BLEND),blend:RM?0.001:BLEND},key(pose,expr,extra))];
+    if(extra&&extra.hop&&!RM)hops=[t+BLEND*0.5];
+    kick();
+  }
+  function frame(){
+    const t=now();let s=ZK.sample({keys,hop:hops,idle:!RM,blink:!RM},t);
+    const talking=!RM&&t<talkTo;
+    if(talking){const u=t-talkFrom;const v=Math.max(0,Math.sin(u*2*Math.PI*5.2))**.7*(.55+.45*Math.sin(u*1.7)**2);s.mouthOpen=Math.max(s.mouthOpen,v)}
+    // skip the DOM write when nothing visible changed
+    const k=Object.keys(s).map(n=>typeof s[n]==='number'?Math.round(s[n]*20):s[n]).join(',');
+    if(k!==lastKey){lastKey=k;el.innerHTML=ZK.svg(s,{style:'full',viewBox:VB,bg:null})}
+    if(tw)typeStep(t);
+    return talking||(tw!=null)||t<keys[keys.length-1].t+0.1||hops.some(h=>t<h+0.4);
+  }
+  function loop(ms){
+    raf=0;if(document.hidden||!seen||!el.isConnected)return;
+    // ~30 fps while talking/blending/reacting, ~20 fps when only breathing
+    if(ms-last>=(busy?32:48)){last=ms;busy=frame();if(RM&&!busy)return}
+    raf=requestAnimationFrame(loop);
+  }
+  function kick(){busy=true;if(LIVE&&!raf&&!document.hidden)raf=requestAnimationFrame(loop)}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
+  if('IntersectionObserver' in window)new IntersectionObserver(e=>{seen=e[0].isIntersecting;kick()}).observe(el);
+  // typewriter on the bubble, in sync with the mouth (tap the bubble to show everything)
+  function typeStart(bub,dur){
+    const nodes=[];const w=document.createTreeWalker(bub,NodeFilter.SHOW_TEXT);while(w.nextNode())nodes.push([w.currentNode,w.currentNode.nodeValue]);
+    const total=nodes.reduce((a,n)=>a+n[1].length,0);if(!total)return;
+    nodes.forEach(n=>n[0].nodeValue='');
+    nodes.forEach(n=>{const e=n[0].parentNode;if(e!==bub&&e.childNodes.length===1)e.style.display='none'});
+    tw={bub,nodes,total,t0:now(),dur};bub.addEventListener('click',typeEnd,{once:true});
+  }
+  function typeStep(t){const p=Math.min(1,(t-tw.t0)/tw.dur);let left=Math.ceil(tw.total*p);
+    for(const[n,v]of tw.nodes){const c=Math.min(v.length,Math.max(0,left));if(n.nodeValue.length!==c)n.nodeValue=v.slice(0,c);const e=n.parentNode;if(e!==tw.bub&&e.childNodes.length===1)e.style.display=c?'':'none';left-=v.length}
+    if(p>=1)tw=null}
+  function typeEnd(){if(!tw)return;for(const[n,v]of tw.nodes){n.nodeValue=v;if(n.parentNode!==tw.bub)n.parentNode.style.display=''}tw=null;talkTo=Math.min(talkTo,now()+0.3)}
+  // default pose/expression for a slide (sl.pose / sl.expr override)
+  const VARY=[['point','happy'],['present','happy'],['idle','happy'],['open_arms','happy'],['hips','happy']];
+  function pick(sl,i){
+    const first=sl.ch>=1&&i===SL.findIndex(s=>s.ch===sl.ch)&&!sl.kind;
+    let talk,rest;
+    if(sl.pose||sl.expr){talk=rest=[sl.pose||'idle',sl.expr||'happy']}
+    else if(sl.kind==='cover'){talk=['open_arms','excited'];rest=['open_arms','happy']}
+    else if(sl.kind==='road'||sl.kind==='mind'){talk=rest=['present','happy']}
+    else if(sl.kind==='todo'){talk=rest=['think','neutral']}
+    else if(sl.kind==='flip'){talk=rest=['think','think']}
+    else if(sl.kind==='quiz'){talk=rest=['idle','neutral']}
+    else if(sl.kind==='check'){talk=rest=['hips','happy']}
+    else if(first){talk=['wave','happy',{osc:WAVE}];rest=['idle','happy']}
+    else if((sl.traps||[]).length){talk=['point','think'];rest=['idle','neutral']}
+    else{const prev=i>0?pick(SL[i-1],i-1).talk[0]:'';let j=i%VARY.length;if(VARY[j][0]===prev)j=(j+1)%VARY.length;talk=rest=VARY[j]}
+    return{talk,rest};
+  }
+  // called by render(): place the mascot, choose the pose, start talking
+  const clear=()=>{timers.forEach(clearTimeout);timers=[];clearTimeout(back);back=null};
+  function show(sl,i,slot,bub){
+    slot.appendChild(el);
+    if(i===shown){tw=null;talkTo=Math.min(talkTo,now());kick();return} // same slide re-rendered (to-do ticks): keep going
+    shown=i;clear();
+    const p=pick(sl,i);slidePose=p;
+    const txt=(bub&&bub.textContent||'').trim();
+    const dur=txt?Math.min(7,Math.max(1.5,txt.length/14)):0;
+    tw&&typeEnd();talkFrom=now();talkTo=talkFrom+dur;
+    if(LIVE&&!RM&&dur)typeStart(bub,dur);
+    to(...p.talk);
+    if(dur&&p.rest!==p.talk)back=setTimeout(()=>{back=null;to(...p.rest)},dur*1000);
+    lastKey='';kick();
+  }
+  // short reaction, then back to the slide's pose
+  function react(seq){
+    if(!slidePose)return;clear();
+    let d=0;seq.forEach(([pose,expr,extra,len])=>{timers.push(setTimeout(()=>to(pose,expr,extra),d*1000));d+=len||REACT});
+    back=setTimeout(()=>{back=null;to(...(now()<talkTo?slidePose.talk:slidePose.rest))},d*1000);
+  }
+  const R={
+    tap:()=>react([['wave','laugh',{osc:WAVE,hop:1}]]),
+    demo(note,k,n){if(k<0)return;const t=String(note||'').replace(/<[^>]+>/g,'');
+      if(/❌|✗|خطأ|فخ/.test(t))react([['oops','surprised']]);
+      else if(k===n-1)react([['idle','happy',{hop:1}]]);
+      else if(/✓/.test(t))react([['cheer','excited']])},
+    flip(shown){react(shown?[['think','think',null,0.6],['idle','happy',null,1.2]]:[['think','think']])},
+    quiz(ok){react([ok?['cheer','excited',{hop:1}]:['oops','sad']])}
+  };
+  el.addEventListener('click',R.tap);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();R.tap()}});
+  return Object.assign({show,live:LIVE},R);
+})();
+
 /* ---------- render ---------- */
 let cur=0,timer=null;
 const stage=$('#stage');
-const MO='img/open.webp',MP='img/point.webp';
-function teach(sl,k){return `<div class="teach"><div class="bub">${sl.say||''}</div><img class="masc" alt="Zakomi" src="${k%2?MP:MO}"></div>`}
+function teach(sl){return `<div class="teach"><div class="bub" id="bub">${sl.say||''}</div><div class="mslot" id="mslot"></div></div>`}
 function lists(sl){return (sl.traps||[]).map(t=>`<div class="trap"><b class="t">فخ</b><span>${t}</span></div>`).join('')+(sl.oks||[]).map(t=>`<div class="ok"><b class="t">✓</b><span>${t}</span></div>`).join('')}
 function todoState(){return LS.get('cpres-todo',null)||(()=>{const o={};TODO[0][1].forEach((_,j)=>o['0-'+j]=true);return o})()}
 function phasePct(p){const s=todoState();const it=TODO[p][1];return Math.round(100*it.filter((_,j)=>s[p+'-'+j]).length/it.length)}
@@ -109,7 +215,8 @@ function render(){
     if(sl.demo)main+=demoHTML(sl);
     if(sl.html)main+=`<div style="margin-top:14px">${sl.html}</div>`;
   }
-  stage.innerHTML=`<section class="slide"><h1 class="st">${sl.t}</h1><div class="grid"><div>${main}</div><aside class="side">${teach(sl,cur)}${lists(sl)}${sl.ch>=1&&sl.ch<=7&&cur===firstOf(sl.ch)?`<div class="card"><h4>ماذا يوجد في هذا الدرس</h4>${SL.map((s,i)=>s.ch===sl.ch?`<a href="#s${i+1}" style="display:block;color:var(--acc);text-decoration:none;padding:3px 0">${i-firstOf(sl.ch)+1}. ${s.t}</a>`:'').join('')}</div>`:''}</aside></div></section>`;
+  stage.innerHTML=`<section class="slide"><h1 class="st">${sl.t}</h1><div class="grid"><div>${main}</div><aside class="side">${teach(sl)}${lists(sl)}${sl.ch>=1&&sl.ch<=7&&cur===firstOf(sl.ch)?`<div class="card"><h4>ماذا يوجد في هذا الدرس</h4>${SL.map((s,i)=>s.ch===sl.ch?`<a href="#s${i+1}" style="display:block;color:var(--acc);text-decoration:none;padding:3px 0">${i-firstOf(sl.ch)+1}. ${s.t}</a>`:'').join('')}</div>`:''}</aside></div></section>`;
+  Masc.show(sl,cur,$('#mslot'),$('#bub'));
   if(sl.demo)initDemo(sl);
   bindKinds(sl);
   window.scrollTo({top:0});
@@ -131,10 +238,10 @@ function bindKinds(sl){
   stage.querySelectorAll('[data-cp]').forEach(b=>b.addEventListener('click',()=>{const t=[...document.querySelectorAll('#'+b.dataset.cp+' .l')].map(l=>l.textContent).join('\n');navigator.clipboard?.writeText(t).then(()=>{b.textContent='✓ Copied'},()=>{b.textContent='—'})}));
   stage.querySelectorAll('[data-td]').forEach(c=>c.addEventListener('change',()=>{const s=todoState();s[c.dataset.td]=c.checked;LS.set('cpres-todo',s);render()}));
   const r=$('#tdReset');if(r)r.addEventListener('click',()=>{try{localStorage.removeItem('cpres-todo')}catch(e){}render()});
-  stage.querySelectorAll('[data-fl]').forEach(b=>b.addEventListener('click',()=>{const f=sl.flips[+b.dataset.fl];const sh=b.classList.toggle('sh');b.innerHTML=sh?`<span>✓ ${f[1]}</span>`:`<span>${f[0]}</span>`}));
+  stage.querySelectorAll('[data-fl]').forEach(b=>b.addEventListener('click',()=>{const f=sl.flips[+b.dataset.fl];const sh=b.classList.toggle('sh');Masc.flip(sh);b.innerHTML=sh?`<span>✓ ${f[1]}</span>`:`<span>${f[0]}</span>`}));
   if(sl.kind==='quiz'){const res=LS.get('cpres-quiz',{});const upd=()=>{const k=Object.keys(res);$('#score').innerHTML=`<h4>النتيجة</h4><b class="m" style="font-size:28px">${k.filter(i=>res[i]===QZ[i][2]).length} / ${k.length}</b> من ${QZ.length} <button id="qzR" style="margin-inline-start:12px;height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);padding:0 14px">إعادة</button>`;$('#qzR').onclick=()=>{LS.set('cpres-quiz',{});render()}};
     const paint=(box,i)=>{if(res[i]==null)return;box.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('yes',j===QZ[i][2]);b.classList.toggle('no',j===res[i]&&j!==QZ[i][2])})};
-    stage.querySelectorAll('.qz').forEach(box=>{const i=+box.dataset.q;paint(box,i);box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(res[i]!=null)return;res[i]=+b.dataset.o;LS.set('cpres-quiz',res);paint(box,i);upd()}))});upd()}
+    stage.querySelectorAll('.qz').forEach(box=>{const i=+box.dataset.q;paint(box,i);box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(res[i]!=null)return;res[i]=+b.dataset.o;LS.set('cpres-quiz',res);Masc.quiz(res[i]===QZ[i][2]);paint(box,i);upd()}))});upd()}
 }
 function demoHTML(sl){const ins=(sl.demo.inp||[]).map(p=>`<label>${p.l} ${p.opts?`<select data-k="${p.k}">${p.opts.map(o=>`<option ${o===p.v?'selected':''}>${o}</option>`).join('')}</select>`:`<input data-k="${p.k}" value="${esc(p.v)}" size="${Math.max(4,p.v.length+2)}">`}</label>`).join('');
  return `<div class="demo" id="demo"><div class="row" style="justify-content:space-between"><b>▶ جرّب بنفسك</b><span class="lbl" id="dstep"></span></div>${ins?`<div class="row">${ins}</div>`:''}<div class="ctl"><button data-a="reset" title="إعادة">⟲</button><button data-a="prev" title="خطوة للخلف">◀</button><button data-a="next" class="go" title="خطوة">▶ خطوة</button><button data-a="auto" title="تشغيل">⏵ تشغيل</button></div><div class="note" id="dnote"></div><div class="arrs" id="darr"></div><div id="dfr"></div><div class="vars" id="dvars"></div><div class="out" id="dout" style="margin-top:10px"></div></div>`}
@@ -144,7 +251,7 @@ function initDemo(sl){const box=$('#demo');let steps=[],k=-1,prevVars={};
  const lines=(id,i)=>{document.querySelectorAll('#'+id+' .l').forEach((l,j)=>l.classList.toggle('on',j===i))};
  const show=()=>{const s=steps[k];$('#dstep').textContent=(k+1)+' / '+steps.length;
   if(!s){$('#dnote').innerHTML='اضغط <b>▶ خطوة</b> لتبدأ التتبع، أو <b>⏵ تشغيل</b>.';$('#darr').innerHTML='';$('#dfr').innerHTML='';$('#dvars').innerHTML='';$('#dout').textContent='';lines('pa',-1);lines('pc',-1);prevVars={};return}
-  $('#dnote').innerHTML=s.note||'&nbsp;';lines('pa',s.a);lines('pc',s.c);
+  $('#dnote').innerHTML=s.note||'&nbsp;';Masc.demo(s.note,k,steps.length);lines('pa',s.a);lines('pc',s.c);
   $('#darr').innerHTML=(s.arrs||[]).map(a=>`<div class="arr"><span class="nm">${esc(a.n)}</span><div class="cells">${a.v.map((v,i)=>`<div class="cell ${a.hl[i]||''} ${String(v).startsWith('\\')?'z':''} ${a.ghost.includes(i)?'ghost':''}">${esc(v)}<span class="ia">${i+1}</span><span class="ic">${i}</span>${a.p.i===i?`<span class="ptr" style="left:50%">▲ i</span>`:''}${a.p.j===i?`<span class="ptr j" style="left:50%;bottom:-48px">▲ j</span>`:''}</div>`).join('')}</div></div>`).join('')+((s.arrs||[]).length?'<div class="lbl" style="direction:rtl">الرقم الأخضر فوق = فهرس الخوارزمية · البرتقالي تحت = فهرس C</div>':'');
   $('#dfr').innerHTML=s.frames?`<div class="vars" style="margin-bottom:10px">${s.frames.map(f=>`<div class="var" style="border-color:${f.n==='main'?'var(--acc)':'var(--pur)'};padding:10px 12px"><div class="lbl" style="font-family:JetBrains Mono">${esc(f.n)}</div>${Object.entries(f.v).map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('')}</div>`).join('')}</div>`:'';
   $('#dvars').innerHTML=Object.entries(s.vars||{}).map(([a,b])=>`<div class="var ${prevVars[a]!==b?'ch':''}"><b>${esc(a)}</b>${esc(b)}</div>`).join('');prevVars={...s.vars};

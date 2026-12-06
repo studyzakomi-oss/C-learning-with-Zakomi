@@ -17,6 +17,9 @@ www/data/core.js        helper A`` (template → lines), CH (chapters list), NOT
 www/data/NN-name.js     one file per lesson: SL.push({...}, {...})
 www/data/extras.js      CHECK (final checklist), QZ (quiz), TODO (to-do list), MIND (mind map)
 www/app.js              engine: rendering, navigation, search, demos (object G = trace generators)
+www/vendor/zkchar.js    the live mascot rig (copy of tools/zakomi-rig/zkchar.js; loaded before app.js)
+www/img/*.webp          static mascot, used ONLY as fallback if zkchar.js fails to load
+tools/zakomi-rig/       full rig (render.js, sheet.js, talk.py, pose editor index.html) for future videos — not shipped in the APK
 scripts/check.js        validation — run `node scripts/check.js` before every commit
 ci/icons/               launcher icons used by the workflow (NO keystore in the repo)
 .github/workflows/build-apk.yml
@@ -46,6 +49,8 @@ The user will give you a lesson (PDF, Markdown from the Obsidian vault, photo of
     oks: ['…']}                     // tips (green)
    ```
    Special slides: `kind:'flip'` with `flips:[[question, answer], …]`.
+   Optional mascot fields: `pose` and `expr` (names below). Leave them out unless a slide needs a specific mood;
+   the defaults already vary from slide to slide.
 4. **Demos** (optional but wanted for anything with a loop or arrays): add a generator to object `G` in `www/app.js`:
    `name(sl, I){const{steps,S}=mk(sl); … S(algoSubstring, cSubstring, noteHTML, {vars:{…}, arrs:[AR('T', values, {hl:{i:'g'|'y'|'r'|'b'}, p:{i, j}})], out:'console', frames:[{n:'main', v:{…}}]}); return steps}`.
    `S()` highlights the first line containing the substring (use `['substring', 2]` for the 2nd match).
@@ -57,6 +62,29 @@ The user will give you a lesson (PDF, Markdown from the Obsidian vault, photo of
 7. **Check**: `node scripts/check.js` must print OK. If a browser is available, open `www/index.html` and step through the new demos.
 8. **Commit and push to `main`** with a message like `Lesson 08: Récursivité`. CI builds and publishes the new APK; tell the user
    the release link (https://github.com/<repo>/releases/latest).
+
+## Mascot (live rig)
+
+The "Zakomi" next to the bubble is drawn live by `ZK.svg()` from `www/vendor/zkchar.js`, managed by the `Masc` module in `app.js`:
+one persistent `<div class="masc">` (110 px wide) moved into each slide's `#mslot` by `render()` — never rebuilt.
+rAF loop ≈30 fps while talking / blending / reacting, ≈20 fps when only breathing; paused when the page is hidden or the
+mascot is off screen; `prefers-reduced-motion` → static poses, no typewriter.
+
+- **Poses:** `idle wave point open_arms cheer think shrug hips present oops jump`.
+  **Expressions:** `neutral happy laugh excited surprised think sad angry wink confused dizzy`.
+- **Direction:** the bubble is to the mascot's right (on screen). `point`, `wave`, `think`, `oops` already face it;
+  `present` is mirrored onto the left arm in `Masc` (`FIX`). Do not use `state.flip`: it mirrors the "Z" logo.
+- **Talking:** on slide open the mouth moves for `clamp(bubbleText.length / 14, 1.5, 7)` s and the bubble types out in sync
+  (tap the bubble to show it all).
+- **Defaults when `pose`/`expr` are absent:** cover → open_arms/excited · roadmap & mind map → present/happy ·
+  to-do → think/neutral · checklist → hips/happy · flip cards → think/think · quiz → idle/neutral ·
+  first slide of a chapter → wave/happy (waving on `foreL`), then idle/happy · slides with traps → point/think while talking,
+  then idle/neutral · other slides rotate point / present / idle / open_arms / hips (never the same as the previous slide).
+- **Reactions (~1.5 s, then back):** tap the mascot → wave + laugh + hop; demo note with ❌/✗/«خطأ»/«فخ» → oops/surprised;
+  last demo step → happy + hop; note with ✓ → cheer/excited; flipping a card → think, then happy; quiz right → cheer/excited + hop,
+  wrong → oops/sad. Hooks: `Masc.demo(note,k,n)`, `Masc.flip(shown)`, `Masc.quiz(ok)`, `Masc.tap()`.
+- To update the rig: replace `tools/zakomi-rig/zkchar.js` and copy it to `www/vendor/zkchar.js`. Try poses in
+  `tools/zakomi-rig/index.html` (open it in a browser).
 
 ## Rules
 

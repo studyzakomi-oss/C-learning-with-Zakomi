@@ -1,0 +1,77 @@
+{
+ "fps": 30,
+ "duration": 15.0,
+ "talkFile": "demo_talk.json",
+ "hop": [
+  1.3,
+  3.5,
+  8.75,
+  9.25,
+  13.95
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "pose": "idle",
+   "expr": "neutral"
+  },
+  {
+   "t": 1.2,
+   "pose": "wave",
+   "expr": "laugh",
+   "osc": [
+    {
+     "p": "foreL",
+     "amp": 22,
+     "hz": 2.2
+    }
+   ]
+  },
+  {
+   "t": 3.4,
+   "pose": "point",
+   "expr": "happy"
+  },
+  {
+   "t": 5.1,
+   "pose": "think",
+   "expr": "think"
+  },
+  {
+   "t": 6.9,
+   "pose": "shrug",
+   "expr": "confused"
+  },
+  {
+   "t": 8.6,
+   "pose": "open_arms",
+   "expr": "excited"
+  },
+  {
+   "t": 10.1,
+   "pose": "hips",
+   "expr": "angry"
+  },
+  {
+   "t": 11.4,
+   "pose": "present",
+   "expr": "neutral",
+   "set": {
+    "smile": 0.6
+   }
+  },
+  {
+   "t": 13.9,
+   "pose": "jump",
+   "expr": "laugh",
+   "blend": 0.25,
+   "ease": "back"
+  },
+  {
+   "t": 14.5,
+   "pose": "idle",
+   "expr": "happy",
+   "blend": 0.3
+  }
+ ]
+}
