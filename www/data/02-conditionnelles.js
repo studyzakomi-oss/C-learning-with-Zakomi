@@ -80,8 +80,8 @@ switch (M) {
   default: printf("Erreur\n");
 }`,
 demo:{gen:'selon',inp:[{k:'M',l:'M',v:'4'},{k:'brk',l:'break',v:'avec',opts:['avec','sans']}]},
-traps:['المتغير يجب أن يكون <code>entier</code> أو <code>caractere</code>، أبدًا reel.','Selon تختبر المساواة فقط: <code>m > 10 :</code> مستحيل ← استعمل Si.','بدون <code>break</code> يُكمل التنفيذ في الـ case التالي.','<code>case var:</code> بمتغير لا يُترجم؛ استعمل <code>#define VAR 2</code>.'],
-oks:['<code>Sinon :</code> ↔ <code>default:</code> (اختياري، واحد فقط).','عدة case تشترك في break واحد: <code>case \'a\': case \'A\':</code>']},
+traps:['المتغير يجب أن يكون <code>entier</code> أو <code>caractere</code>، أبدًا reel.','Selon تختبر المساواة فقط: <code>m > 10 :</code> مستحيل ← استعمل Si.','بدون <code>break</code> يُكمل التنفيذ في الـ case التالي.','<code>case var:</code> بمتغير لا يُترجم؛ استعمل <code>#define VAR 2</code>.','الدرس (القاعدة 11) يقول إن <code>int const var = 2; … case var:</code> مسموح؛ هذا صحيح في C++ فقط، وفي C يعطي خطأ ترجمة.','قيمتان متساويتان في <code>case</code> (مثلًا <code>case 2:</code> مرتين) = خطأ ترجمة.','<code>case 7.5:</code> ممنوع: القيم صحيحة أو حروف فقط، و<code>case 1+1:</code> مسموح لأنها ثابتة.'],
+oks:['<code>Sinon :</code> ↔ <code>default:</code> (اختياري، واحد فقط، ويمكن وضعه في أي مكان داخل switch).','عدة case تشترك في break واحد: <code>case \'a\': case \'A\':</code>','الأستاذ: «المحدِّد (selecteur) يجب أن يكون entier أو caractere أو تعبيرًا يعطي أحدهما».','<code>switch</code> داخل <code>switch</code> مسموح.']},
 
 {ch:2,t:'الحد الأقصى لعددين وثلاثة (Max)',say:'طريقتان لإيجاد الأكبر. الثانية هي نفس فكرة max في التابلو لاحقًا: نفترض قيمة ثم نصحّحها.',
 algo:A`

@@ -16,7 +16,11 @@ SL.push(
 ['<code>T2 = T1</code> (تابلو)','ممنوع؛ لكن <code>e2 = e1</code> (ستروكت) مسموح'],
 ['شرط بعد <code>Sinon</code>','Sinon لا تحمل شرطًا أبدًا'],
 ['<code>double</code> مع <code>%f</code> في scanf','<code>%lf</code>'],
-['<code>for (...);</code> أو <code>if (...);</code>','لا <code>;</code> بعد القوس']]},
+['<code>for (...);</code> أو <code>if (...);</code>','لا <code>;</code> بعد القوس'],
+['<code>Procedure permuter(a : entier, b : entier)</code>','لا تغيّر الأصل: <code>(var a : entier, var b : entier)</code>'],
+['<code>fflush(stdin); scanf("%c", &c);</code>','<code>scanf(" %c", &c);</code> (مسافة قبل %c)'],
+['<code>strncpy(ch1, ch2, 4);</code> ثم طباعة','أضف <code>ch1[4] = \'\\0\';</code>'],
+['<code>(n)--</code> مع <code>int *n</code>','<code>(*n)--</code>']]},
 {ch:8,kind:'check',t:'قبل تسليم الورقة',say:'راجع هذه القائمة في آخر 5 دقائق من الامتحان.'},
-{ch:8,kind:'quiz',t:'اختبر نفسك (28 سؤالًا)',say:'أسئلة QCM من كل الدروس. اختر الإجابة وسترى فورًا إن كانت صحيحة.'}
+{ch:8,kind:'quiz',t:'اختبر نفسك (34 سؤالًا)',say:'أسئلة QCM من كل الدروس. اختر الإجابة وسترى فورًا إن كانت صحيحة.'}
 );

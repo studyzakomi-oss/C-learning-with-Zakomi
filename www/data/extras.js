@@ -30,16 +30,22 @@ const QZ=[
 ['الوصول لحقل moy من e :',['e->moy','e.moy','e[moy]','moy.e'],1],
 ['Etudiant e1, e2; e2 = e1; :',['ممنوع','ينسخ كل الحقول','ينسخ الاسم فقط','خطأ تنفيذ'],1],
 ['قراءة nom (char nom[30]) لـ T[i] :',['scanf("%s", T[i].nom);','scanf("%s", T.nom[i]);','scanf("%c", T[i].nom);','scanf("%s", nom.T[i]);'],0],
-['p مؤشر على Etudiant. الوصول لـ moy :',['p.moy','p->moy','*p.moy','&p.moy'],1]];
+['p مؤشر على Etudiant. الوصول لـ moy :',['p.moy','p->moy','*p.moy','&p.moy'],1],
+['char var = 353; printf("%c", var); يطبع:',['353','a','خطأ ترجمة','لا شيء'],1],
+['int const v = 2; ثم case v: في C :',['مسموح','خطأ ترجمة: استعمل #define','مسموح مع default فقط','يُعامل كـ case 0'],1],
+['Pour i de 1 à 20 faire ← قيمة pas الافتراضية:',['0','1','-1','يجب كتابتها دائمًا'],1],
+['strncpy(ch, "Programmation", 4); ثم printf("%s", ch); بأمان يحتاج:',['لا شيء','ch[4] = \'\\0\';','strcat','&ch'],1],
+['في ملاحظات الأستاذ، معامل يتغيّر داخل الإجراء يُكتب:',['a : entier','var a : entier','retourner(a)','*a : entier'],1],
+['struct etudiant E = {"test", 21, 12}; ← 21 تذهب إلى:',['nom','age','moyenne','خطأ'],1]];
 
 const TODO=[
-['Bases et E/S',['Structure : #include, main, return 0','Types et formats %d %f %lf %c %s','printf / scanf avec &','Constante #define PI 3.14','div → / · mod → % · division réelle','Traduction algorithme → C','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile'],true],
-['Conditionnelles',['if / else if / else','Accolades { } dès plusieurs instructions','&& || ! · == ≠ =','Conditions indépendantes vs imbriquées','switch / case / break / default','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile']],
-['Itératives',['for : nombre de tours connu','while : tant que','do…while : au moins une fois','Compteur, somme (s = 0), produit (p = 1), max','Boucles imbriquées','Simulation (trace) à la main','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile']],
-['Tableaux',['Déclaration, #define N, taille max vs n','Remplir, afficher, max / min, somme, compter','Recherche d\'un élément','Tri à bulles / par sélection','Insertion et suppression (décalages)','Matrices : deux boucles imbriquées','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile']],
-['Chaînes',['Fin de chaîne \'\\0\', taille + 1','scanf("%s") vs gets / fgets','strlen strcpy strcat strcmp','Parcours ch[i] != \'\\0\'','Majuscule ↔ minuscule (± 32)','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile']],
-['Sous-programmes',['Fonction (return) vs procédure (void)','Prototype','Passage par valeur vs par adresse (*, &)','Tableau en paramètre + taille n','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile']],
-['Structures',['struct + typedef','e.champ · T[i].champ · p->champ','Tableau de structures','Structure en paramètre','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile']],
+['Bases et E/S',['Structure : #include, main, return 0','Variables : nom, type, portée, commentaires','Types et formats %d %f %lf %c %s','printf / scanf avec &','Constante #define PI 3.14','div → / · mod → % · division réelle','Traduction algorithme → C','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile'],true],
+['Conditionnelles',['if / else if / else','Accolades { } dès plusieurs instructions','&& || ! · == ≠ =','Conditions indépendantes vs imbriquées','switch / case / break / default','Règles du switch (case unique, constantes entières, un seul default)','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile']],
+['Itératives',['for : nombre de tours connu','while : tant que','do…while : au moins une fois','Compteur, somme (s = 0), produit (p = 1), max','Boucles imbriquées','Répéter … jusqu\'à avec réponse O/N','Simulation (trace) à la main','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile']],
+['Tableaux',['Déclaration, #define N, taille max vs n','Remplir, afficher, max / min, somme, compter','Recherche d\'un élément (Pour puis Tant que + Trouve)','Parcourir + tester + agir (pairs, positifs)','Tri à bulles / par sélection','Insertion et suppression (décalages)','Matrices : deux boucles imbriquées','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile']],
+['Chaînes',['Fin de chaîne \'\\0\', taille + 1','scanf("%s") vs gets / fgets','strlen strcpy strcat strcmp','strncpy strncat · tableau de chaînes','Long Concat Copier Position Valeur Chaine (algo)','Parcours ch[i] != \'\\0\'','Majuscule ↔ minuscule (± 32)','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile']],
+['Sous-programmes',['Procedure / Fonction : tête, Def var, Debut … fin','Paramètre donnée vs donnée-résultat (var)','Fonction (return) vs procédure (void)','Prototype','Passage par valeur vs par adresse (*, &)','Tableau en paramètre + taille n','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile']],
+['Structures',['struct + typedef (3 formes) + initialisation {…}','e.champ · T[i].champ · p->champ','Rechercher / supprimer par id (strcmp, int *n)','Tableau de structures','Structure en paramètre','Ex. 1 QCM (4/4)','Ex. 2 Facile','Ex. 3 Moyen','Ex. 4 Difficile']],
 ['Final',['Une série d\'exercices du cours en temps réel, sur papier','Liste de mes erreurs répétées, relue avant l\'examen']]];
 
 const MIND=[
@@ -48,5 +54,5 @@ const MIND=[
 ['Itératives',['for : tours connus','while : tant que','do…while : ≥ 1 fois','somme · compteur · max']],
 ['Tableaux',['indices 0 … n-1','#define N 100','recherche · tri','2D : M[l][c]']],
 ['Chaînes',["fin = '\\0' (taille+1)",'%s sans & · gets','strlen strcpy strcat strcmp','maj/min ± 32']],
-['Sous-programmes',['fonction → return','procédure → void','valeur vs adresse (* &)','tableau + taille n']],
+['Sous-programmes',['Fonction … : type → retourner','Procedure → void','donnée vs var (* &)','tableau + taille n']],
 ['Structures',['struct + typedef','e.champ · T[i].champ','p->champ','e2 = e1 autorisé']]];

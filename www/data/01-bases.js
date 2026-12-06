@@ -38,7 +38,27 @@ html:`<div class="scroll"><table class="t"><tr><th>Algorithme</th><th>C</th><th>
 <tr><td class="a">booleen</td><td class="c">int (1/0)</td><td class="c">%d</td><td class="c">%d</td><td class="m">Vrai = 1</td></tr>
 <tr><td class="a">chaine</td><td class="c">char ch[30]</td><td class="c">%s</td><td class="c">%s (sans &)</td><td class="m">"Bonjour"</td></tr></table></div>`,
 traps:['<code>double</code> يُقرأ بـ <code>%lf</code> في scanf.','لقراءة حرف بعد رقم: <code>scanf(" %c", &c)</code> مع مسافة قبل <code>%c</code>.','لا يوجد نوع booléen في C: 0 = خطأ، وأي قيمة أخرى = صحيح.'],
-oks:['<code>%.2f</code> تعرض رقمين بعد الفاصلة.']},
+oks:['<code>%.2f</code> تعرض رقمين بعد الفاصلة.','<code>%u</code> لعدد صحيح بدون إشارة (unsigned).']},
+
+{ch:1,t:'المتغير: الاسم، الحجم، المدى، التعليقات',say:'لكل متغير <b>اسم</b> و<b>نوع</b> و<b>قيمة</b>، ويجب تعريفه قبل استعماله. لغة C تفرّق بين الحروف الكبيرة والصغيرة، والمتغير يعيش فقط داخل الكتلة <code>{ }</code> التي عُرِّف فيها.',
+c:A`
+#include <stdio.h>   /* commentaire sur plusieurs lignes */
+int main(void)       // commentaire d'une ligne
+{
+    int a;           // déclaration
+    a = 127;         // affectation
+    printf("la valeur de a = %d\n", a);
+    return 0;
+}`,
+html:`<div class="scroll"><table class="t"><tr><th>C</th><th>octets</th><th>المجال</th></tr>
+<tr><td class="c">char</td><td>1</td><td class="m">-128 … 127</td></tr>
+<tr><td class="c">short</td><td>2</td><td class="m">-32768 … 32767</td></tr>
+<tr><td class="c">int</td><td>4</td><td class="m">-2³¹ … 2³¹-1</td></tr>
+<tr><td class="c">float</td><td>4</td><td class="m">±3.4×10³⁸</td></tr>
+<tr><td class="c">double</td><td>8</td><td class="m">±1.7×10³⁰⁸</td></tr></table></div>
+<div class="ok"><b class="t">قواعد الاسم</b><span>يبدأ بحرف أو <code>_</code>، بدون فراغات، وليس كلمة محجوزة (<code>int</code>، <code>for</code>، <code>while</code>…). <code>compteur</code> و<code>Compteur</code> متغيران مختلفان.</span></div>`,
+traps:['الدرس يكتب <code>void main()</code>؛ الشكل الصحيح في C القياسية هو <code>int main(void)</code> مع <code>return 0;</code>.','<code>char var = 353;</code> يتجاوز مجال char (حتى 127)، فتُخزَّن قيمة أخرى (353 − 256 = 97 أي \'a\').','الكلمات المحجوزة تُكتب بحروف صغيرة: <code>Int</code> ليست <code>int</code>.','حجم <code>long</code> يختلف حسب النظام (4 أو 8 بايت)؛ لا تحفظ رقمًا واحدًا له.'],
+oks:['التعليق <code>/* … */</code> قد يمتد على عدة أسطر، و<code>//</code> حتى آخر السطر فقط.']},
 
 {ch:1,t:'ecrire / lire ↔ printf / scanf',say:'قاعدة الأستاذ: <b>قبل كل lire يأتي ecrire</b> يشرح للمستخدم ماذا يكتب. وفي C: <code>printf</code> قبل كل <code>scanf</code>. وفي scanf لا تنسَ <code>&</code> أمام المتغير.',
 algo:A`

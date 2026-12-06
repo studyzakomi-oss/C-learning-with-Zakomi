@@ -24,6 +24,20 @@ html:NOTE_LATER+`<div class="card"><h4>بدون typedef</h4><pre class="m" style
 struct etudiant E1;     /* il faut répéter "struct" */</pre></div>`,
 traps:['حقلان في نفس الستروكت لا يحملان نفس الاسم.','تعريف الستروكت لا يحجز ذاكرة؛ يجب تعريف متغير منها.','<code>;</code> بعد <code>}</code> إجبارية.']},
 
+{ch:7,t:'التعريف بثلاث طرق + التهيئة',say:'في الدرس ثلاث طرق لتعريف المتغير: <code>struct etudiant E1;</code>، أو المتغيرات مباشرة بعد <code>}</code>، أو اسم جديد بـ <code>typedef</code>. والتهيئة بقائمة بين <code>{ }</code> بنفس ترتيب الحقول.',
+c:A`
+struct etudiant {
+    char nom[30];
+    int age;
+    float moyenneScolaire;
+} E1, E2;                        /* forme 2 */
+struct etudiant E3;              /* forme 1 */
+typedef struct etudiant Etudiant; /* forme 3 */
+Etudiant E4;
+struct etudiant E5 = {"test", 21, 12};`,
+html:NOTE_LATER,
+traps:['الدرس يكتب <code>typdef</code>؛ الصحيح <code>typedef</code>.','ترتيب القيم في <code>{ }</code> = ترتيب الحقول: <code>{"test", 21, 12}</code> ← nom ثم age ثم moyenne.','الستروكت الداخلية (Date) تُعرَّف <b>قبل</b> الستروكت التي تستعملها، ولا يمكن لستروكت أن تحتوي حقلًا من نوعها هي.']},
+
 {ch:7,t:'الوصول للحقول · القراءة · النسخ',say:'النقطة توصلك للحقل: <code>e.moy</code>. في scanf: الحقل العددي يحتاج <code>&</code>، والاسم (سلسلة) لا. ومفاجأة: <code>e2 = e1</code> <b>مسموح</b> مع الستروكت، بعكس التابلو.',
 algo:A`
 lire(e.nom)
@@ -60,7 +74,31 @@ for (i = 1; i < n; i++)
 
 printf("%s %.2f\n", T[imax].nom, T[imax].moy);`,
 demo:{gen:'major'},
-traps:['<code>T.moy[i]</code> خطأ ← <code>T[i].moy</code>.']},
+traps:['<code>T.moy[i]</code> خطأ ← <code>T[i].moy</code>.','الدرس: <code>Classe.note[i]</code> «ليس لها معنى»؛ الصحيح <code>Classe[i].note[j]</code>.'],
+oks:['معدّل كل طالب: حلقة j داخل حلقة i: <code>Moy += Classe[i].notes[j];</code> ثم <code>Moy / 4</code>.']},
+
+{ch:7,t:'التمرين 3: البحث والحذف بالمعرّف (id)',say:'المعرّف سلسلة، فالمقارنة بـ <code>strcmp</code>. البحث يُرجع الموقع أو <code>-1</code>. الحذف يستعمل البحث ثم يزيح الطلبة إلى اليسار وينقص n. بما أن الحذف يغيّر n، نرسله بعنوانه <code>int *n</code>.',
+c:A`
+int rechercher(Etudiant t[], int n, char id[])
+{
+    int i;
+    for (i = 0; i < n; i++)
+        if (strcmp(t[i].id, id) == 0)
+            return i;
+    return -1;
+}
+void supprimer(Etudiant t[], int *n, char id[])
+{
+    int pos = rechercher(t, *n, id), i;
+    if (pos == -1) { printf("Etudiant introuvable.\n"); return; }
+    for (i = pos; i < *n - 1; i++)
+        t[i] = t[i + 1];          /* copie globale autorisee */
+    (*n)--;
+}
+/* appel : supprimer(t, &n, identifiant); */`,
+html:NOTE_LATER,
+traps:['في التصحيح الموزَّع: <code>supprimer(Etudiant t[], int n, …)</code> ثم <code>*n</code> و<code>(n)--</code> داخلها = خطأ ترجمة؛ يجب <code>int *n</code> و<code>(*n)--</code>.','وفي <code>remplir(t, &n)</code>: داخل الدالة <code>while (*n &lt; 1 || *n &gt; MAX)</code>، وليس <code>n</code> (المؤشر).','<code>*n--</code> تنقص المؤشر لا القيمة ← <code>(*n)--</code>.','<code>t[i].id == id</code> يقارن العناوين ← <code>strcmp</code>.'],
+oks:['معدّل القسم: <code>return (float)somme / n;</code> مع اختبار <code>n == 0</code> قبل القسمة.']},
 
 {ch:7,t:'المؤشر -> · ستروكت داخل ستروكت · ستروكت كمعامل',say:'إذا كان <code>p</code> مؤشرًا على ستروكت: <code>p->moy</code> = <code>(*p).moy</code>. والستروكت قد تحتوي ستروكت أخرى (تاريخ) أو تابلو (notes). ولتعديل ستروكت داخل دالة نرسل عنوانها.',
 algo:A`
